@@ -1,0 +1,128 @@
+// projeto - Super Trunfo (tema: dinossauros)
+// Autor: Maurício
+// Obs: Programa simples em C, feito para demonstrar conceitos básicos de structs, vetores e funções
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <time.h>
+
+#define MAX_CARTAS 12
+#define ATRIBUTOS 4
+
+// Estrutura para armazenar uma carta
+typedef struct {
+    char nome[40];
+    int atributos[ATRIBUTOS]; // 0=Força, 1=Velocidade, 2=Inteligência, 3=Defesa
+    int trunfo;               // 1 = é trunfo especial
+} Carta;
+
+// Funções principais
+void embaralhar(Carta *v, int n);
+void mostrarCarta(Carta c);
+int cpuEscolhe(Carta c);
+
+int main() {
+    srand(time(NULL));
+
+    // Cartas criadas manualmente
+    Carta baralho[MAX_CARTAS] = {
+        {"Tyrannosaurus Rex", {90, 45, 40, 70}, 1}, // trunfo
+        {"Velociraptor",      {60, 90, 70, 40}, 0},
+        {"Triceratops",       {80, 30, 40, 90}, 0},
+        {"Stegosaurus",       {70, 25, 35, 85}, 0},
+        {"Spinosaurus",       {85, 50, 45, 65}, 0},
+        {"Brachiosaurus",     {75, 20, 30, 80}, 0},
+        {"Allosaurus",        {78, 55, 50, 60}, 0},
+        {"Ankylosaurus",      {65, 20, 25, 95}, 0},
+        {"Pteranodon",        {40, 85, 50, 30}, 0},
+        {"Dilophosaurus",     {58, 70, 55, 35}, 0},
+        {"Carnotaurus",       {72, 60, 45, 50}, 0},
+        {"Deinonychus",       {68, 80, 60, 42}, 0}
+    };
+
+    embaralhar(baralho, MAX_CARTAS);
+
+    // Distribuição simples: metade jogador, metade CPU
+    int metade = MAX_CARTAS / 2;
+    int jogadorPontos = 0, cpuPontos = 0;
+
+    printf("=== SUPER TRUNFO DINOSSAUROS ===\n\n");
+
+    for (int i = 0; i < metade; i++) {
+        Carta cj = baralho[i];           // carta do jogador
+        Carta cc = baralho[i + metade];  // carta do CPU
+
+        printf("\nRodada %d\n", i+1);
+        printf("Sua carta:\n");
+        mostrarCarta(cj);
+
+        int escolha;
+        printf("Escolha atributo (0=Força, 1=Velocidade, 2=Inteligência, 3=Defesa): ");
+        scanf("%d", &escolha);
+        if (escolha < 0 || escolha > 3) escolha = 0;
+
+        int escolhaCpu = cpuEscolhe(cc);
+
+        printf("\nCPU escolheu atributo %d.\n", escolhaCpu);
+        mostrarCarta(cc);
+
+        // Verificando trunfo
+        if (cj.trunfo && !cc.trunfo) {
+            printf("Você venceu (Trunfo)!\n");
+            jogadorPontos++;
+        } else if (!cj.trunfo && cc.trunfo) {
+            printf("CPU venceu (Trunfo)!\n");
+            cpuPontos++;
+        } else {
+            int valJ = cj.atributos[escolha];
+            int valC = cc.atributos[escolhaCpu];
+            if (valJ > valC) {
+                printf("Você venceu!\n");
+                jogadorPontos++;
+            } else if (valC > valJ) {
+                printf("CPU venceu!\n");
+                cpuPontos++;
+            } else {
+                printf("Empate!\n");
+            }
+        }
+
+        printf("Placar: Você %d x %d CPU\n", jogadorPontos, cpuPontos);
+    }
+
+    printf("\n=== FIM DO JOGO ===\n");
+    if (jogadorPontos > cpuPontos) printf("Parabéns, você ganhou!\n");
+    else if (cpuPontos > jogadorPontos) printf("CPU venceu!\n");
+    else printf("Empate final!\n");
+
+    return 0;
+}
+
+// Função que embaralha as cartas
+void embaralhar(Carta *v, int n) {
+    for (int i = n-1; i > 0; i--) {
+        int j = rand() % (i+1);
+        Carta tmp = v[i];
+        v[i] = v[j];
+        v[j] = tmp;
+    }
+}
+
+// Mostrar carta
+void mostrarCarta(Carta c) {
+    printf("Nome: %s %s\n", c.nome, c.trunfo ? "(TRUNFO)" : "");
+    printf("Força: %d | Velocidade: %d | Inteligência: %d | Defesa: %d\n",
+           c.atributos[0], c.atributos[1], c.atributos[2], c.atributos[3]);
+}
+
+// CPU sempre escolhe o atributo mais forte da carta
+int cpuEscolhe(Carta c) {
+    int maior = 0;
+    for (int i = 1; i < ATRIBUTOS; i++) {
+        if (c.atributos[i] > c.atributos[maior]) {
+            maior = i;
+        }
+    }
+    return maior;
+}
